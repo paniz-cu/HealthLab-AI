@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthLab AI | دستیار هوشمند آزمایش خون</title>
+
+
+<link rel="preload" href="/static/fonts/NotoSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v=demo1">
+<link rel="stylesheet" href="/static/assistant.css?v=31">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">✚</span><span>HealthLab<span class="brand-ai"> AI</span></span></a>
+<nav><a href="#how">چطور کار می‌کند؟</a><a href="#knowledge">دانش‌نامه</a><a href="#analyze">تحلیل آزمایش</a></nav><a class="nav-cta" href="#analyze">شروع تحلیل <span>←</span></a></header>
+<main>
+<div class="demo-banner"><strong>نسخه نمایشی دانشگاهی.</strong> فقط از اطلاعات و تصاویر ساختگی استفاده کنید؛ اطلاعات شخصی یا آزمایش واقعی را وارد نکنید. <a href="/demo-report" download>دریافت تصویر نمونه</a></div>
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> دستیار دیجیتال سلامت شما</div>
+<h1>نتایج آزمایش خونت رو<br><em>بهتر بشناس.</em></h1>
+<p>اعداد آزمایش همیشه گویا نیستند. شاخص‌ها را وارد کن یا تصویر برگه را بارگذاری کن تا معنی هر مورد، وضعیت آن نسبت به بازه مرجع و نکات آموزشی مرتبط را ببینی.</p>
+<div class="hero-actions"><a class="primary-btn" href="#analyze">تحلیل آزمایش من <span>←</span></a><a class="text-btn" href="#how">بیشتر بدانید</a></div>
+<div class="trust-row"><span>✦ تحلیل مرحله‌به‌مرحله</span><span>▧ ورود دستی و OCR</span><span>⌁ فارسی و ساده</span></div></div>
+<div class="hero-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="report-card"><div class="report-head"><span>HEALTH REPORT</span><span class="report-dot">●</span></div><div class="report-title">گزارش سلامت شما</div><div class="mini-chart"><div style="height:42%"></div><div style="height:65%"></div><div style="height:52%"></div><div style="height:82%"></div><div style="height:60%"></div><div style="height:92%"></div><div style="height:72%"></div></div><div class="report-line"><span>WBC</span><b>7.2</b><i class="ok">طبیعی</i></div><div class="report-line"><span>HGB</span><b>13.8</b><i class="ok">طبیعی</i></div><div class="report-line"><span>PLT</span><b>260</b><i class="ok">طبیعی</i></div><div class="report-foot"><span>نمونه نمایشی</span><span>✦ HealthLab AI</span></div></div><div class="floating-note"><span class="note-icon">✓</span><span><b>ساده و قابل فهم</b><small>توضیح شاخص‌ها به زبان فارسی</small></span></div><div class="hero-cross">✚</div></div>
+</section>
+<section class="stats"><div><b>۰۱</b><span>ورود اطلاعات</span></div><div><b>۰۲</b><span>بررسی بازه مرجع</span></div><div><b>۰۳</b><span>دریافت توضیحات</span></div><div><b>۰۴</b><span>پیگیری آگاهانه</span></div></section>
+<section class="section" id="how"><div class="section-heading"><span class="eyebrow">شروع آسان</span><h2>از برگه آزمایش تا درک بهتر نتایج</h2><p>در چند قدم کوتاه، اطلاعات را وارد کن و خروجی قابل فهم بگیر.</p></div><div class="steps"><article><span class="step-no">01</span><div class="step-icon">▤</div><h3>نتایج را وارد کن</h3><p>مقادیر آزمایش را دستی ثبت کن یا تصویر برگه را بارگذاری کن.</p></article><article><span class="step-no">02</span><div class="step-icon">⌕</div><h3>بررسی و تأیید</h3><p>مقادیر استخراج‌شده را با برگه اصلی تطبیق بده و اصلاح کن.</p></article><article><span class="step-no">03</span><div class="step-icon">✧</div><h3>گزارش آموزشی بگیر</h3><p>وضعیت هر شاخص و توضیح عمومی آن را کنار هم ببین.</p></article></div></section>
+<section class="analyzer-section" id="analyze"><div class="section-heading"><span class="eyebrow">تحلیل‌گر آزمایش</span><h2>از کجا شروع کنیم؟</h2><p>روش دلخواهت را انتخاب کن؛ می‌توانی چند شاخص را هم‌زمان بررسی کنی.</p></div>
+<div class="analyzer-shell"><div class="tabs"><button class="tab active" data-tab="manual">✎ ورود دستی</button><button class="tab" data-tab="upload">▧ بارگذاری تصویر (OCR)</button></div>
+<div id="manualPanel" class="panel active"><div class="panel-top"><div><h3>ثبت شاخص‌های آزمایش</h3><p>نام شاخص، عدد و در صورت امکان بازه مرجع آزمایشگاه را وارد کن.</p></div><span class="secure-tag">● پردازش محلی پروژه</span></div>
+<div class="entry-grid"><div class="field"><label>شاخص آزمایش</label><select id="markerSelect"><option value="">انتخاب شاخص...</option></select></div><div class="field"><label>مقدار نتیجه</label><input id="markerValue" type="number" step="any" placeholder="مثلاً 7.2"></div><div class="field"><label>واحد</label><input id="markerUnit" placeholder="واحد شاخص" readonly></div><div class="field"><label>حد پایین مرجع (اختیاری)</label><input id="markerLow" type="number" step="any" placeholder="پیش‌فرض نمونه"></div><div class="field"><label>حد بالای مرجع (اختیاری)</label><input id="markerHigh" type="number" step="any" placeholder="پیش‌فرض نمونه"></div><button class="add-btn" id="addBtn">＋ افزودن شاخص</button></div>
+<div class="table-wrap"><table><thead><tr><th>شاخص</th><th>مقدار</th><th>واحد</th><th>بازه مرجع واردشده</th><th></th></tr></thead><tbody id="entries"><tr class="empty"><td colspan="5">هنوز شاخصی اضافه نشده است.</td></tr></tbody></table></div>
+<div class="analyze-actions"><span id="entryCount">۰ شاخص ثبت شده</span><button class="primary-btn" id="analyzeBtn">تحلیل نتایج <span>←</span></button></div></div>
+<div id="uploadPanel" class="panel"><div class="upload-zone" id="dropZone"><div class="upload-icon">⇧</div><h3>تصویر برگه آزمایش را اینجا قرار بده</h3><p>یا برای انتخاب فایل کلیک کن · JPG، PNG · حداکثر ۸ مگابایت</p><input type="file" id="imageInput" accept="image/*" hidden><button class="outline-btn" id="chooseFile">انتخاب تصویر</button><div id="fileName"></div></div><div class="ocr-result" id="ocrResult" hidden><h3>متن استخراج‌شده و مقادیر احتمالی</h3><p>اعداد، واحدها و بازه‌های مرجع را با برگه اصلی تطبیق بده؛ OCR ممکن است اشتباه کند. مواردی که واحدشان متفاوت است یا خوانا نیست را انتخاب نکن.</p><pre id="ocrText"></pre><div id="ocrCandidates"></div><label class="ocr-confirm"><input type="checkbox" id="ocrConfirm"> اعداد، واحدها و بازه‌های انتخاب‌شده را با برگه اصلی بررسی کرده‌ام. اگر بازه‌ای وارد نکرده‌ام، می‌دانم بازه نمونه آموزشی استفاده می‌شود.</label><button class="primary-btn" id="useOcr" disabled>تأیید و تحلیل نتایج تصویر ←</button></div></div>
+<div class="results" id="results" hidden><div class="result-head"><div><span class="eyebrow">گزارش شما</span><h3>نتیجه بررسی شاخص‌ها</h3></div><button class="outline-btn" id="clearResults">پاک کردن گزارش</button></div><div class="summary" id="summary"></div><div id="resultList" class="result-list"></div><div class="medical-note"><b>یادآوری مهم</b><p>این گزارش صرفاً آموزشی است و تشخیص بیماری یا تجویز درمان نیست. بازه‌های عمومی ممکن است با بازه درج‌شده در برگه آزمایش شما متفاوت باشند. نتیجه را با پزشک یا متخصص آزمایشگاه بررسی کنید.</p></div></div>
+</div></section>
+<section class="section knowledge" id="knowledge"><div class="section-heading"><span class="eyebrow">دانش‌نامه سلامت</span><h2>با شاخص‌های مهم خون آشنا شو</h2><p>چند مفهوم پایه که به خواندن بهتر برگه آزمایش کمک می‌کنند.</p></div><div class="knowledge-grid">
+<article><div class="k-icon red">◉</div><h3>شمارش کامل خون (CBC)</h3><p>شامل گلبول‌های قرمز و سفید، هموگلوبین، هماتوکریت و پلاکت است و تصویری کلی از وضعیت سلول‌های خونی می‌دهد.</p><a href="https://medlineplus.gov/lab-tests/complete-blood-count-cbc/" target="_blank" rel="noreferrer">مطالعه بیشتر ↗</a></article>
+<article><div class="k-icon blue">⌁</div><h3>قند خون</h3><p>آزمایش گلوکز میزان قند خون را در زمان نمونه‌گیری نشان می‌دهد. ناشتا بودن و شرایط آزمایش در تفسیر نتیجه اهمیت دارد.</p><a href="https://medlineplus.gov/lab-tests/blood-glucose-test/" target="_blank" rel="noreferrer">مطالعه بیشتر ↗</a></article>
+<article><div class="k-icon green">◇</div><h3>چربی خون</h3><p>کلسترول و تری‌گلیسرید در کنار عوامل خطر دیگر برای ارزیابی سلامت قلب و عروق بررسی می‌شوند.</p><a href="https://medlineplus.gov/cholesterollevels/" target="_blank" rel="noreferrer">مطالعه بیشتر ↗</a></article>
+<article><div class="k-icon amber">✧</div><h3>آنزیم‌های کبدی</h3><p>ALT و AST از شاخص‌هایی هستند که ممکن است در ارزیابی وضعیت کبد و برخی بافت‌های دیگر به کار روند.</p><a href="https://medlineplus.gov/lab-tests/liver-function-tests/" target="_blank" rel="noreferrer">مطالعه بیشتر ↗</a></article>
+</div></section>
+<section class="cta-band"><div><span class="eyebrow">آگاهانه‌تر تصمیم بگیر</span><h2>شناخت بهتر، اولین قدم مراقبت است.</h2><p>نتایجت را ثبت کن و درباره شاخص‌ها بیشتر یاد بگیر.</p></div><a class="primary-btn" href="#analyze">شروع تحلیل <span>←</span></a></section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">✚</span><span>HealthLab<span class="brand-ai"> AI</span></span></a><span>پروژه دانشگاهی · دستیار آموزشی تحلیل آزمایش خون</span><span>© 2026 HealthLab</span></footer>
+<div class="toast" id="toast"></div><script src="/static/app.js?v=3"></script>
+
+<button id="assistant-toggle" type="button" aria-label="باز کردن دستیار سلامت" aria-controls="assistant-window" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 10 10 0 0 1-3.5-.6L3 21l1.5-4.6A8.3 8.3 0 0 1 3 11.5 9 9 0 0 1 12 3a9 9 0 0 1 9 8.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="2.6"/></svg>
+</button>
+<section id="assistant-window" hidden dir="rtl" aria-label="دستیار سلامت">
+  <header class="assistant-header">
+    <div class="assistant-avatar">✧</div>
+    <div class="assistant-info"><strong>دستیار سلامت HealthLab</strong><small>پایگاه دانش محلی</small></div>
+    <button id="assistant-reset" type="button">گفتگوی جدید</button>
+    <button id="assistant-close" aria-label="بستن گفتگو" type="button">×</button>
+  </header>
+  <div id="assistant-messages" role="log" aria-live="polite"></div>
+  <div class="assistant-suggestions">
+    <button type="button" data-question="قند خونم بالاست">قند خون</button>
+    <button type="button" data-question="هموگلوبین پایین یعنی چی؟">کم‌خونی</button>
+    <button type="button" data-question="چربی خون چیست؟">چربی خون</button>
+    <button type="button" data-question="آنزیم کبدی چیست؟">کبد</button>
+    <button type="button" id="assistant-report">بررسی گزارش من</button>
+  </div>
+  <form id="assistant-form">
+    <input id="assistant-input" aria-label="سؤال شما" type="text" maxlength="1000" autocomplete="off" placeholder="سؤال خود را بنویسید…">
+    <button id="assistant-send" aria-label="ارسال سؤال" type="submit">←</button>
+  </form>
+  <div class="assistant-disclaimer">راهنمای آموزشی، نه تشخیص یا درمان. برای علائم شدید از اورژانس کمک بگیرید.</div>
+</section>
+<script src="/static/assistant.js?v=3"></script>
+</body></html>
