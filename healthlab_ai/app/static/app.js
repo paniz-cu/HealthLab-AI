@@ -56,23 +56,50 @@ function renderOcr(){
 }
 $("#ocrCandidates").addEventListener("input",invalidateOcr);
 $("#ocrConfirm").onchange=()=>{$("#useOcr").disabled=!$("#ocrConfirm").checked;};
+async function prepareImageForUpload(file){
+  if(!("createImageBitmap" in window))return file;
+  const bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
+  const maxEdge=2200;
+  const scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
+  if(file.size<=1.8*1024*1024&&scale===1){bitmap.close?.();return file;}
+  const width=Math.max(1,Math.round(bitmap.width*scale));
+  const height=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d",{alpha:false});
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);ctx.drawImage(bitmap,0,0,width,height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.92));
+  if(!blob)return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,"" )+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+}
+function uploadOcrImage(file){
+  return new Promise((resolve,reject)=>{
+    const fd=new FormData();fd.append("file",file,file.name);
+    const xhr=new XMLHttpRequest();xhr.open("POST","/api/ocr");xhr.responseType="json";
+    xhr.upload.onprogress=e=>{if(e.lengthComputable){const pct=Math.round(e.loaded/e.total*100);$("#chooseFile").textContent=pct>=100?"تصویر ارسال شد؛ در حال خواندن...":`در حال ارسال تصویر ${pct}٪`;}};
+    xhr.onload=()=>{const data=xhr.response||{};if(xhr.status>=200&&xhr.status<300)resolve(data);else reject(Error(data.detail||"آپلود یا خواندن تصویر ناموفق بود."));};
+    xhr.onerror=()=>reject(Error("ارتباط با سرور برقرار نشد."));
+    xhr.ontimeout=()=>reject(Error("زمان انتظار برای خواندن تصویر تمام شد."));xhr.timeout=45000;xhr.send(fd);
+  });
+}
 $("#imageInput").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   invalidateOcr();$("#ocrResult").hidden=true;ocrCandidates=[];$("#ocrText").textContent="";$("#ocrCandidates").replaceChildren();
+  if(!f.type.startsWith("image/")){toast("لطفاً یک فایل تصویری انتخاب کن.");e.target.value="";return;}
   if(f.size>8*1024*1024){toast("حجم تصویر بیشتر از ۸ مگابایت است.");e.target.value="";return;}
-  $("#fileName").textContent=f.name;const fd=new FormData();fd.append("file",f);
-  $("#chooseFile").disabled=true;$("#chooseFile").textContent="در حال خواندن تصویر...";
+  $("#fileName").textContent=f.name;$("#chooseFile").disabled=true;$("#chooseFile").textContent="در حال آماده‌سازی تصویر...";
   try{
-    if(!markers.length)await loadMarkers();
-    if(!markers.length)throw Error("فهرست شاخص‌ها دریافت نشد.");
-    const res=await fetch("/api/ocr",{method:"POST",body:fd});const data=await res.json();
-    if(!res.ok)throw Error(data.detail);
+    if(!markers.length)await loadMarkers();if(!markers.length)throw Error("فهرست شاخص‌ها دریافت نشد.");
+    const uploadFile=await prepareImageForUpload(f);
+    const savedPct=Math.max(0,Math.round((1-uploadFile.size/f.size)*100));
+    $("#chooseFile").textContent=uploadFile.size<f.size?`در حال ارسال تصویر (٪${savedPct} کاهش حجم)...`:"در حال ارسال تصویر...";
+    const data=await uploadOcrImage(uploadFile);
     $("#ocrResult").hidden=false;$("#ocrText").textContent=data.text||"متنی استخراج نشد.";
     ocrCandidates=(data.candidates||[]).filter(c=>markers.some(m=>m.code===c.code));
     renderOcr();toast(ocrCandidates.length?"تصویر خوانده شد؛ مقادیر را تأیید و تحلیل کن.":"متن خوانده شد اما شاخص قابل تحلیل پیدا نشد.");
   }catch(err){toast(err.message||"OCR در دسترس نیست.");}
   finally{$("#chooseFile").disabled=false;$("#chooseFile").textContent="انتخاب تصویر";e.target.value="";}
 };
+
 $("#useOcr").onclick=async()=>{
   if(!$("#ocrConfirm").checked)return;
   const values=[];const seen=new Set();

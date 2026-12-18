@@ -1,5 +1,5 @@
 
-import io, os, shutil, subprocess, threading
+import io, os, shutil, subprocess, threading, time
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -78,14 +78,15 @@ def ocr(file: UploadFile = File(...)):
         raise HTTPException(400, "حجم تصویر باید کمتر از ۸ مگابایت باشد.")
     if not OCR_LOCK.acquire(blocking=False):
         raise HTTPException(429, "خواندن تصویر دیگری در حال انجام است. کمی بعد تلاش کنید.")
+
+    started = time.perf_counter()
     try:
-        raw_image = Image.open(io.BytesIO(data))
-        if raw_image.width * raw_image.height > 8_000_000:
+        raw_image = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+        if raw_image.width * raw_image.height > 12_000_000:
             raise HTTPException(400, "ابعاد تصویر بیشتر از حد مجاز است.")
-        img = ImageOps.exif_transpose(raw_image).convert("RGB")
-        img = ImageOps.grayscale(img)
-        img = ImageEnhance.Contrast(img).enhance(1.7)
-        # Use the installed Tesseract executable locally; standard Windows path fallback.
+        raw_image.thumbnail((2400, 2400), Image.Resampling.LANCZOS)
+        img = ImageEnhance.Contrast(raw_image.convert("L")).enhance(1.5)
+
         exe = os.getenv("TESSERACT_CMD") or shutil.which("tesseract")
         if not exe and os.name == "nt":
             candidate = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Tesseract-OCR" / "tesseract.exe"
@@ -93,12 +94,23 @@ def ocr(file: UploadFile = File(...)):
                 exe = str(candidate)
         if not exe:
             raise FileNotFoundError("Tesseract")
+
         png = io.BytesIO()
-        img.save(png, format="PNG")
+        img.save(png, format="PNG", compress_level=1)
         lang = os.getenv("OCR_LANG", "eng")
-        result = subprocess.run([exe, "stdin", "stdout", "-l", lang, "--psm", "6"],
-                                input=png.getvalue(), capture_output=True, timeout=30, check=True)
+        result = subprocess.run(
+            [exe, "stdin", "stdout", "-l", lang, "--oem", "1", "--psm", "6"],
+            input=png.getvalue(), capture_output=True,
+            timeout=int(os.getenv("OCR_TIMEOUT_SECONDS", "25")), check=True
+        )
         text = result.stdout.decode("utf-8", errors="replace")
+        found = extract_candidates(text)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        return JSONResponse(
+            {"text": text, "candidates": found,
+             "notice": "اعداد OCR ممکن است اشتباه باشند؛ قبل از تحلیل، همه مقادیر را با برگه اصلی تطبیق دهید."},
+            headers={"Server-Timing": f"ocr;dur={elapsed_ms:.1f}"}
+        )
     except HTTPException:
         raise
     except (OSError, ValueError):
@@ -107,9 +119,6 @@ def ocr(file: UploadFile = File(...)):
         raise HTTPException(503, "خواندن تصویر کامل نشد. تصویر واضح‌تر یا کم‌حجم‌تر را امتحان کنید.")
     finally:
         OCR_LOCK.release()
-    found = extract_candidates(text)
-    return {"text": text, "candidates": found,
-            "notice": "اعداد OCR ممکن است اشتباه باشند؛ قبل از تحلیل، همه مقادیر را با برگه اصلی تطبیق دهید."}
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
