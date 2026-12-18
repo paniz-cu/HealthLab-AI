@@ -73,50 +73,58 @@ def do_analyze(req: AnalysisRequest):
 def ocr(file: UploadFile = File(...)):
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(400, "لطفاً یک فایل تصویری ارسال کنید.")
+
+    # Keep request and decoded-image memory bounded on small Render instances.
     data = file.file.read(8 * 1024 * 1024 + 1)
     if len(data) > 8 * 1024 * 1024:
-        raise HTTPException(400, "حجم تصویر باید کمتر از ۸ مگابایت باشد.")
+        raise HTTPException(413, "حجم تصویر باید کمتر از ۸ مگابایت باشد.")
+
     if not OCR_LOCK.acquire(blocking=False):
         raise HTTPException(429, "خواندن تصویر دیگری در حال انجام است. کمی بعد تلاش کنید.")
 
     started = time.perf_counter()
     try:
-        raw_image = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
-        if raw_image.width * raw_image.height > 12_000_000:
-            raise HTTPException(400, "ابعاد تصویر بیشتر از حد مجاز است.")
-        raw_image.thumbnail((2400, 2400), Image.Resampling.LANCZOS)
-        img = ImageEnhance.Contrast(raw_image.convert("L")).enhance(1.5)
+        with Image.open(io.BytesIO(data)) as source:
+            if getattr(source, "n_frames", 1) > 1:
+                source.seek(0)
+            if source.width * source.height > 16_000_000:
+                raise HTTPException(400, "ابعاد تصویر بیش از حد مجاز است. لطفاً تصویر را کوچک‌تر کنید.")
 
-        exe = os.getenv("TESSERACT_CMD") or shutil.which("tesseract")
-        if not exe and os.name == "nt":
-            candidate = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Tesseract-OCR" / "tesseract.exe"
-            if candidate.is_file():
-                exe = str(candidate)
-        if not exe:
-            raise FileNotFoundError("Tesseract")
+            # Resize before RGB/grayscale conversion to avoid several full-size
+            # copies of high-resolution phone photos in RAM.
+            image = ImageOps.exif_transpose(source)
+            image.thumbnail((2000, 2000), Image.Resampling.LANCZOS)
+            img = image.convert("L")
+            img = ImageEnhance.Contrast(img).enhance(1.5)
 
-        png = io.BytesIO()
-        img.save(png, format="PNG", compress_level=1)
-        lang = os.getenv("OCR_LANG", "eng")
-        result = subprocess.run(
-            [exe, "stdin", "stdout", "-l", lang, "--oem", "1", "--psm", "6"],
-            input=png.getvalue(), capture_output=True,
-            timeout=int(os.getenv("OCR_TIMEOUT_SECONDS", "25")), check=True
-        )
-        text = result.stdout.decode("utf-8", errors="replace")
-        found = extract_candidates(text)
-        elapsed_ms = (time.perf_counter() - started) * 1000
-        return JSONResponse(
-            {"text": text, "candidates": found,
-             "notice": "اعداد OCR ممکن است اشتباه باشند؛ قبل از تحلیل، همه مقادیر را با برگه اصلی تطبیق دهید."},
-            headers={"Server-Timing": f"ocr;dur={elapsed_ms:.1f}"}
-        )
+            exe = os.getenv("TESSERACT_CMD") or shutil.which("tesseract")
+            if not exe:
+                raise FileNotFoundError("Tesseract")
+
+            png = io.BytesIO()
+            img.save(png, format="PNG", compress_level=1)
+            lang = os.getenv("OCR_LANG", "eng")
+            result = subprocess.run(
+                [exe, "stdin", "stdout", "-l", lang, "--oem", "1", "--psm", "6"],
+                input=png.getvalue(), capture_output=True,
+                timeout=int(os.getenv("OCR_TIMEOUT_SECONDS", "45")), check=True
+            )
+            text = result.stdout.decode("utf-8", errors="replace")
+            found = extract_candidates(text)
+            elapsed_ms = (time.perf_counter() - started) * 1000
+            return JSONResponse(
+                {"text": text, "candidates": found,
+                 "notice": "اعداد OCR ممکن است اشتباه باشند؛ قبل از تحلیل، همه مقادیر را با برگه اصلی تطبیق دهید."},
+                headers={"Server-Timing": f"ocr;dur={elapsed_ms:.1f}"}
+            )
     except HTTPException:
         raise
     except (OSError, ValueError):
         raise HTTPException(400, "تصویر خوانا نیست یا OCR در دسترس نیست.")
+    except subprocess.TimeoutExpired:
+        raise HTTPException(503, "خواندن تصویر بیش از زمان مجاز طول کشید. لطفاً تصویر واضح‌تر یا کم‌حجم‌تر را امتحان کنید.")
     except subprocess.SubprocessError:
-        raise HTTPException(503, "خواندن تصویر کامل نشد. تصویر واضح‌تر یا کم‌حجم‌تر را امتحان کنید.")
+        raise HTTPException(503, "خواندن تصویر کامل نشد. لطفاً دوباره تلاش کنید.")
     finally:
         OCR_LOCK.release()
 

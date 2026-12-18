@@ -11,4 +11,4 @@ COPY --chown=healthlab:healthlab app ./app
 COPY --chown=healthlab:healthlab samples ./samples
 USER healthlab
 EXPOSE 10000
-CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --limit-concurrency 12 --no-access-log"]
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --limit-concurrency 4 --no-access-log"]
